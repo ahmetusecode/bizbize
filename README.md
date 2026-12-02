@@ -33,18 +33,19 @@
 
 ---
 
-## 🚀 Hızlı Kurulum ve Başlatma (Harici Paket Kurulumu Gerektirmez!)
+## 🚀 Hızlı Kurulum ve Bağımsız Masaüstü Uygulaması (`BizBize.exe`)
 
-Uygulama tamamen yerleşik Node.js modülleriyle (`node:http`, `node:sqlite`, `node:crypto`) yazıldığı için **`npm install` bile gerektirmeden** anında çalışır!
+**BizBize**, Chrome veya herhangi bir tarayıcıya ihtiyaç duymadan **tamamen kendi bağımsız masaüstü penceresinde** (özel koyu başlık çubuğu, sağ alt **Sistem Tepsisi / System Tray** ve tam ekran oyunların üzerinde duran **Şeffaf Mini Oyun Göstergesi** ile) çalışır!
 
 ### 1. Bilgisayarında Başlatmak İçin
-`Baslat-BizBize.bat` dosyasına çift tıkla **veya** terminalde şu komutu çalıştır:
+- Doğrudan derlenmiş bağımsız uygulama: `dist\BizBize-win32-x64\BizBize.exe` veya `Baslat-BizBize.bat` dosyasına çift tıkla!
+- Kaynak koddan ilk kez indirdiysen terminalde:
 
 ```bash
-npm start
+npm install
+npm start        # Doğrudan bağımsız masaüstü uygulamasını açar
+npm run paketle  # dist/BizBize-win32-x64/BizBize.exe taşınabilir paketini üretir
 ```
-
-Uygulama otomatik olarak masaüstü penceresi modunda açılır!
 
 ### 2. Arkadaşınla Bağlanmak İçin
 - **Aynı Ev / Yerel Ağ (LAN) veya Radmin VPN / Tailscale / ZeroTier kullanıyorsanız:**

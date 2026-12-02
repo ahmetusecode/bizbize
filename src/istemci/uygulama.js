@@ -937,6 +937,21 @@
   }
 
   async function miniOyunPenceresiAc() {
+    // Bağımsız BizBize.exe masaüstü uygulamasındaysak gerçek her zaman üstte şeffaf Overlay penceresini aç!
+    if (window.BizBizeMasaustu?.bagimsizUygulamaMi) {
+      const acildiMi = await window.BizBizeMasaustu.oyunOverlayDegistir();
+      if (acildiMi) {
+        window.BizBizeMasaustu.oyunOverlayVeriGonder({
+          pingMs: durum.webrtcPingMs ?? durum.sunucuPingMs,
+          arkadasAd: durum.arkadas?.ad || 'Arkadaş'
+        });
+        bildirimGoster('🪟 Oyun üstü şeffaf mini gösterge açıldı (sol üst köşede).');
+      } else {
+        bildirimGoster('🪟 Oyun üstü mini gösterge kapatıldı.');
+      }
+      return;
+    }
+
     if (!('documentPictureInPicture' in window)) {
       bildirimGoster('Bu tarayıcıda her zaman üstte PiP penceresi desteklenmiyor.');
       return;
@@ -970,6 +985,12 @@
   }
 
   function miniPencereGuncelle(bilgi) {
+    if (window.BizBizeMasaustu?.bagimsizUygulamaMi) {
+      window.BizBizeMasaustu.oyunOverlayVeriGonder({
+        ...bilgi,
+        arkadasAd: durum.arkadas?.ad || 'Arkadaş'
+      });
+    }
     if (!durum.miniPencere || durum.miniPencere.closed) return;
     const d = durum.miniPencere.document;
     if (typeof bilgi.pingMs === 'number') {
@@ -1308,6 +1329,15 @@
       sesYoneticisi.basKonusBasildi(false);
     }
   });
+
+  // Bağımsız masaüstü uygulaması özel başlık çubuğunu etkinleştir
+  if (window.BizBizeMasaustu?.bagimsizUygulamaMi) {
+    const baslikCubugu = document.getElementById('masaustu-baslik-cubugu');
+    baslikCubugu?.classList.remove('gizli');
+    document.getElementById('pencere-kucult')?.addEventListener('click', () => window.BizBizeMasaustu.pencereKucult());
+    document.getElementById('pencere-buyut')?.addEventListener('click', () => window.BizBizeMasaustu.pencereBuyutKucult());
+    document.getElementById('pencere-kapat')?.addEventListener('click', () => window.BizBizeMasaustu.pencereTepsiyeGizle());
+  }
 
   ayarlariYukle();
 })();

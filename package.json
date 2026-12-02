@@ -2,12 +2,12 @@
   "name": "bizbize",
   "version": "1.0.0",
   "description": "Sadece sen ve arkadaşın için topluluksuz, WhatsApp tarzı birebir mesajlaşmalı ve oyun içi ultra düşük pingli doğrudan P2P sesli konuşma PC uygulaması.",
-  "main": "src/sunucu/sunucu.js",
+  "main": "src/masaustu/electron-ana.js",
   "scripts": {
-    "start": "node src/masaustu/masaustu-baslat.js",
+    "start": "electron .",
     "sunucu": "node src/sunucu/sunucu.js",
-    "masaustu": "node src/masaustu/masaustu-baslat.js",
-    "electron": "electron src/masaustu/electron-ana.js",
+    "tarayici-modu": "node src/masaustu/masaustu-baslat.js",
+    "paketle": "node src/masaustu/exe-olustur.js",
     "test": "node --test test/sistem.test.js",
     "github-yukle": "node src/masaustu/github-yukle.js"
   },
@@ -23,5 +23,9 @@
   "engines": {
     "node": ">=22.5.0"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "^45.6.0"
+  }
 }

@@ -9,6 +9,7 @@ const KOK_DIZIN = path.resolve(__dirname, '..', '..');
 const GITHUB_OAUTH_ISTEMCI_ID = '178c6fc778ccc68e1d6a';
 const YOKSAYILANLAR = new Set([
   'node_modules',
+  'dist',
   'veri',
   '.git',
   '.DS_Store',
