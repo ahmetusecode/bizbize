@@ -1,5 +1,8 @@
 # ⚡ BizBize — 2 Kişilik Düşük Pingli PC Ses & Mesajlaşma Uygulaması
 
+> ### 📥 [HAZIR MASAÜSTÜ UYGULAMASINI İNDİR (`BizBize-Windows-x64.zip` — Kurulumsuz `BizBize.exe`)](https://github.com/ahmetusecode/bizbize/releases/download/v1.0.0/BizBize-Windows-x64.zip)
+> **Node.js veya ek kurulum gerekmez:** Yukarıdaki bağlantıya (veya sağ taraftaki **[Releases](https://github.com/ahmetusecode/bizbize/releases/latest)** bölümüne) tıklayıp `.zip` dosyasını indir, klasöre çıkart ve içindeki **`BizBize.exe`** dosyasına çift tıkla!
+
 **BizBize**, Discord'un sunucu, topluluk, kanal ağacı, botlar ve gereksiz arka plan yüklerinden tamamen arındırılmış; **yalnızca sen ve arkadaşının (maksimum 2 kişi)** PC üzerinden WhatsApp gibi mesajlaşabileceği ve oyun oynarken **ultra düşük ping ile** konuşabileceği özel masaüstü iletişim hattıdır.
 
 ---
