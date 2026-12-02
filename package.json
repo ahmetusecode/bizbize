@@ -1,0 +1,27 @@
+{
+  "name": "bizbize",
+  "version": "1.0.0",
+  "description": "Sadece sen ve arkadaşın için topluluksuz, WhatsApp tarzı birebir mesajlaşmalı ve oyun içi ultra düşük pingli doğrudan P2P sesli konuşma PC uygulaması.",
+  "main": "src/sunucu/sunucu.js",
+  "scripts": {
+    "start": "node src/masaustu/masaustu-baslat.js",
+    "sunucu": "node src/sunucu/sunucu.js",
+    "masaustu": "node src/masaustu/masaustu-baslat.js",
+    "electron": "electron src/masaustu/electron-ana.js",
+    "test": "node --test test/sistem.test.js",
+    "github-yukle": "node src/masaustu/github-yukle.js"
+  },
+  "keywords": [
+    "sesli-sohbet",
+    "oyun",
+    "dusuk-ping",
+    "webrtc",
+    "p2p",
+    "birebir-mesajlasma",
+    "turkce"
+  ],
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "license": "MIT"
+}

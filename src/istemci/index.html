@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BizBize — 2 Kişilik Düşük Pingli PC Ses &amp; Sohbet</title>
+  <link rel="stylesheet" href="/stil.css" />
+</head>
+<body>
+  <!-- GİRİŞ EKRANI (Topluluk yok, hesap zorunluluğu yok, sadece ikinizin özel anahtarı) -->
+  <div id="giris-ekrani" class="ekran aktif">
+    <div class="giris-karti">
+      <div class="marka-baslik">
+        <div class="marka-ikon">⚡</div>
+        <div>
+          <h1>BizBize</h1>
+          <p class="alt-baslik">Topluluksuz • Yalnızca 2 Kişilik • Oyun İçi Düşük Pingli PC Hattı</p>
+        </div>
+      </div>
+
+      <div class="ozellik-etiketleri">
+        <span class="etiket yesil">🎯 Opus 10ms Doğrudan UDP P2P</span>
+        <span class="etiket mavi">💬 WhatsApp Tarzı Mesajlaşma</span>
+        <span class="etiket mor">🔒 AES-256-GCM Şifreli (Maks. 2 Kişi)</span>
+      </div>
+
+      <form id="giris-formu" autocomplete="off">
+        <label class="alan">
+          <span>Takma Adın</span>
+          <input id="girdi-ad" type="text" maxlength="28" placeholder="Örn: Ahmet" required />
+        </label>
+
+        <label class="alan">
+          <span>Özel Oda Anahtarı (Sadece İkinizin Bildiği Parola)</span>
+          <div class="girdi-satiri">
+            <input id="girdi-anahtar" type="password" minlength="4" maxlength="64" placeholder="En az 4 karakterli gizli anahtar" required />
+            <button type="button" id="btn-anahtar-goster" class="ikincil-btn kucuk" title="Göster/Gizle">👁️</button>
+            <button type="button" id="btn-anahtar-uret" class="ikincil-btn kucuk" title="Güçlü Oda Anahtarı Üret">🎲 Üret</button>
+          </div>
+          <small class="ipucu">Bu anahtar hem odayı 2 kişiye kilitler hem de mesajları uçtan uca şifreler.</small>
+        </label>
+
+        <label class="alan">
+          <span>Bağlantı Sunucusu (Kendi PC'n veya Arkadaşının Adresi)</span>
+          <input id="girdi-sunucu" type="text" placeholder="ws://127.0.0.1:3456/ws" />
+          <small id="yerel-ag-bilgisi" class="ipucu">Aynı ağda veya Radmin/Tailscale/Port yönlendirme ile arkadaşın bu adrese bağlanır.</small>
+        </label>
+
+        <div id="giris-hata" class="hata-kutusu gizli"></div>
+
+        <div class="giris-butonlar">
+          <button type="submit" id="btn-baglan" class="birincil-btn buyuk">Özel Hatta Bağlan</button>
+          <button type="button" id="btn-davet-kopyala" class="ikincil-btn">📋 Arkadaş Davet Bilgisini Kopyala</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ANA UYGULAMA EKRANI -->
+  <div id="ana-ekran" class="ekran">
+    <!-- SOL PANEL: OYUN & DÜŞÜK PİNGLİ SES İSTASYONU -->
+    <aside class="ses-istasyonu">
+      <header class="istasyon-ust">
+        <div class="istasyon-logo">
+          <span class="nokta canli"></span>
+          <strong>BizBize</strong>
+          <span id="kisi-sayaci" class="rozet">1/2 Kişi</span>
+        </div>
+        <div class="ust-aksiyonlar">
+          <button id="btn-mini-pencere" class="ikon-btn" title="Oyun Üstü Mini Pencere (Her Zaman Üstte PiP)">🪟</button>
+          <button id="btn-cikis" class="ikon-btn tehlike-metin" title="Hattan Çık">🚪</button>
+        </div>
+      </header>
+
+      <!-- İKİLİ OYUNCU KARTLARI -->
+      <section class="oyuncu-bolumu">
+        <div class="bolum-baslik">ÖZEL HAT KATILIMCILARI</div>
+
+        <!-- SEN -->
+        <div id="kart-sen" class="oyuncu-karti">
+          <div id="avatar-sen" class="avatar sen-renk">S</div>
+          <div class="oyuncu-bilgi">
+            <div class="oyuncu-isim-satiri">
+              <strong id="etiket-sen-ad">Sen</strong>
+              <span class="etiket-mini">Sen</span>
+            </div>
+            <span id="etiket-sen-durum" class="oyuncu-durum">Sohbette • Ses Kapalı</span>
+          </div>
+          <div id="durum-ikonlari-sen" class="durum-ikonlari"></div>
+        </div>
+
+        <!-- ARKADAŞIN -->
+        <div id="kart-arkadas" class="oyuncu-karti pasif">
+          <div id="avatar-arkadas" class="avatar arkadas-renk">?</div>
+          <div class="oyuncu-bilgi">
+            <div class="oyuncu-isim-satiri">
+              <strong id="etiket-arkadas-ad">Arkadaşın Bekleniyor...</strong>
+              <span id="etiket-arkadas-ping" class="ping-etiket gizli">-- ms</span>
+            </div>
+            <span id="etiket-arkadas-durum" class="oyuncu-durum">Henüz bağlanmadı</span>
+          </div>
+          <div id="durum-ikonlari-arkadas" class="durum-ikonlari"></div>
+        </div>
+
+        <!-- Arkadaş Ses Seviyesi Kaydırıcısı -->
+        <div id="kutu-arkadas-ses" class="arkadas-ses-ayari gizli">
+          <div class="kaydirici-ust">
+            <span>🔊 Arkadaşının Sesi</span>
+            <strong id="deger-arkadas-ses">%100</strong>
+          </div>
+          <input id="kaydirici-arkadas-ses" type="range" min="0" max="200" value="100" />
+        </div>
+      </section>
+
+      <!-- CANLI AĞ VE PİNG TELEMETRİSİ -->
+      <section class="telemetri-karti">
+        <div class="telemetri-ust">
+          <span class="bolum-baslik">CANLI SES &amp; AĞ PİNGİ</span>
+          <span id="baglanti-turu-rozet" class="rozet-kucuk">Hazır</span>
+        </div>
+        <div class="telemetri-izgara">
+          <div class="metrik">
+            <span class="metrik-deger" id="metrik-ping">-- ms</span>
+            <span class="metrik-etiket">Ses / Hat Pingi</span>
+          </div>
+          <div class="metrik">
+            <span class="metrik-deger" id="metrik-jitter">0 ms</span>
+            <span class="metrik-etiket">Sapma (Jitter)</span>
+          </div>
+          <div class="metrik">
+            <span class="metrik-deger" id="metrik-kayip">%0</span>
+            <span class="metrik-etiket">Paket Kaybı</span>
+          </div>
+        </div>
+        <div class="kodek-bilgi">
+          ⚡ Opus 48kHz • 10ms Çerçeve • Sıfır Sunucu Rölesi
+        </div>
+      </section>
+
+      <!-- MİKROFON CANLI SEVİYE ÇUBUĞU -->
+      <section class="mikrofon-seviye-kutusu">
+        <div class="kaydirici-ust">
+          <span id="etiket-konusma-modu">🎙️ Otomatik Ses Algılama</span>
+          <span id="etiket-kapi-durumu" class="kapi-rozet">Sessiz</span>
+        </div>
+        <div class="seviye-cubugu-dis">
+          <div id="seviye-cubugu-ic" class="seviye-cubugu-ic"></div>
+          <div id="seviye-esik-cizgisi" class="seviye-esik-cizgisi" title="Ses Algılama Eşiği"></div>
+        </div>
+      </section>
+
+      <!-- SES EYLEM BUTONLARI -->
+      <section class="ses-eylemleri">
+        <button id="btn-ses-katil" class="ses-ana-btn katil">
+          🎧 Sesli Hatta Katıl
+        </button>
+        <div class="ikili-eylem-satiri">
+          <button id="btn-arkadasi-caldir" class="ikincil-btn" title="Arkadaşına Sesli Çağrı Zili Çaldır">
+            🔔 Çaldır
+          </button>
+          <button id="btn-ekran-paylas" class="ikincil-btn" disabled title="60 FPS Doğrudan P2P Oyun/Ekran Yayını">
+            🖥️ Ekran Paylaş
+          </button>
+        </div>
+      </section>
+
+      <!-- ALT HIZLI OYUN KONTROL ÇUBUĞU -->
+      <footer class="alt-kontrol-cubugu">
+        <button id="btn-mikrofon" class="kontrol-btn" title="Mikrofonu Kapat / Aç (Kısayol: F9 veya Ctrl+Shift+M)">
+          <span id="ikon-mikrofon">🎙️</span>
+          <small>Mikrofon (F9)</small>
+        </button>
+        <button id="btn-kulaklik" class="kontrol-btn" title="Kulaklığı Sağırlaştır / Aç (Kısayol: F10 veya Ctrl+Shift+D)">
+          <span id="ikon-kulaklik">🎧</span>
+          <small>Kulaklık (F10)</small>
+        </button>
+        <button id="btn-ayarlar" class="kontrol-btn" title="Ses, Cihaz ve Bas-Konuş Ayarları">
+          <span>⚙️</span>
+          <small>Ayarlar</small>
+        </button>
+      </footer>
+    </aside>
+
+    <!-- SAĞ ANA BÖLÜM: WHATSAPP TARZI BİREBİR MESAJLAŞMA VE EKRAN YAYINI -->
+    <main class="sohbet-alani" id="surukle-birak-alani">
+      <!-- SOHBET ÜST ÇUBUĞU -->
+      <header class="sohbet-ust">
+        <div class="sohbet-kisi-bilgi">
+          <div id="ust-durum-nokta" class="nokta gri"></div>
+          <div>
+            <h2 id="sohbet-baslik-ad">Özel Birebir Sohbet</h2>
+            <p id="sohbet-alt-durum" class="sohbet-alt-durum">🔒 Uçtan uca AES-256-GCM şifreli • Yalnızca ikiniz görebilirsiniz</p>
+          </div>
+        </div>
+
+        <div class="sohbet-ust-sag">
+          <div class="arama-kutusu">
+            <input id="girdi-mesaj-ara" type="search" placeholder="Mesajlarda ara..." />
+          </div>
+          <button id="btn-baglanti-bilgi" class="ikincil-btn kucuk" title="Davet ve LAN/IP Adresini Göster">🔗 Davet</button>
+        </div>
+      </header>
+
+      <!-- CANLI OYUN / EKRAN PAYLAŞIMI İZLEME ALANI (Aktif olduğunda açılır) -->
+      <section id="ekran-yayini-paneli" class="ekran-yayini-paneli gizli">
+        <div class="yayin-ust">
+          <span>🖥️ Canlı P2P Oyun / Ekran Yayını</span>
+          <div>
+            <button id="btn-yayin-tam-ekran" class="ikincil-btn kucuk">⛶ Tam Ekran</button>
+            <button id="btn-yayin-gizle" class="ikincil-btn kucuk">Küçült</button>
+          </div>
+        </div>
+        <video id="uzak-ekran-video" autoplay playsinline></video>
+      </section>
+
+      <!-- MESAJ LİSTESİ -->
+      <section id="mesaj-listesi" class="mesaj-listesi">
+        <div class="bos-sohbet-bilgisi" id="bos-sohbet-bilgisi">
+          <div class="bos-ikon">💬</div>
+          <h3>Sadece Sen ve Arkadaşın</h3>
+          <p>Topluluk yok, kalabalık sunucular yok. Mesajlarınız şifrelenerek kaydedilir, sesli konuşma ise sunucusuz doğrudan iki bilgisayar arasında akar.</p>
+        </div>
+      </section>
+
+      <!-- YAZIYOR GÖSTERGESİ -->
+      <div id="yaziyor-cubugu" class="yaziyor-cubugu gizli">
+        <span class="yaziyor-noktalar"><i></i><i></i><i></i></span>
+        <span id="yaziyor-metni">Arkadaşın yazıyor...</span>
+      </div>
+
+      <!-- YANITLAMA (ALINTI) ÇUBUĞU -->
+      <div id="yanit-onizleme-cubugu" class="yanit-onizleme-cubugu gizli">
+        <div class="yanit-ic">
+          <strong id="yanit-hedef-ad"></strong>
+          <span id="yanit-hedef-ozet"></span>
+        </div>
+        <button id="btn-yanit-iptal" class="ikon-btn" title="Yanıtı İptal Et">✕</button>
+      </div>
+
+      <!-- HIZLI EMOJİ ÇEKMECESİ -->
+      <div id="emoji-cekmecesi" class="emoji-cekmecesi gizli">
+        <button type="button" class="emoji-sec">😀</button>
+        <button type="button" class="emoji-sec">😂</button>
+        <button type="button" class="emoji-sec">🔥</button>
+        <button type="button" class="emoji-sec">🎮</button>
+        <button type="button" class="emoji-sec">❤️</button>
+        <button type="button" class="emoji-sec">👍</button>
+        <button type="button" class="emoji-sec">⚡</button>
+        <button type="button" class="emoji-sec">🏆</button>
+        <button type="button" class="emoji-sec">😎</button>
+        <button type="button" class="emoji-sec">🤝</button>
+        <button type="button" class="emoji-sec">🫡</button>
+        <button type="button" class="emoji-sec">🚀</button>
+      </div>
+
+      <!-- MESAJ GİRİŞ ALANI -->
+      <form id="mesaj-formu" class="mesaj-yazma-alani">
+        <input id="girdi-dosya" type="file" class="gizli" accept="image/*,.pdf,.txt,.zip,.rar,.7z,.mp3,.mp4,.json,.log" />
+        <button type="button" id="btn-dosya-ekle" class="ikon-btn" title="Resim veya Dosya Gönder (Panodan Ctrl+V ile ekran görüntüsü de yapıştırabilirsin)">📎</button>
+        <button type="button" id="btn-emoji-ac" class="ikon-btn" title="Emoji Ekle">😊</button>
+        <textarea
+          id="girdi-mesaj"
+          rows="1"
+          maxlength="4000"
+          placeholder="Mesaj yaz... (Göndermek için Enter, alt satır için Shift+Enter)"
+        ></textarea>
+        <button type="submit" id="btn-gonder" class="gonder-btn" title="Mesajı Gönder">Gönder ➤</button>
+      </form>
+
+      <!-- Sürükle-Bırak Kaplaması -->
+      <div id="surukle-kaplama" class="surukle-kaplama gizli">
+        <div class="surukle-kutu">📤 Dosya veya Ekran Görüntüsünü Buraya Bırak</div>
+      </div>
+    </main>
+  </div>
+
+  <!-- SES, CİHAZ VE OYUN KISAYOLLARI AYAR PENCERESİ -->
+  <div id="ayarlar-modal" class="modal-arkaplan gizli">
+    <div class="modal-kutu">
+      <div class="modal-ust">
+        <h3>⚙️ Oyun Ses &amp; Kısayol Ayarları</h3>
+        <button id="btn-ayarlar-kapat" class="ikon-btn">✕</button>
+      </div>
+
+      <div class="modal-icerik">
+        <label class="alan">
+          <span>🎙️ Mikrofon Giriş Cihazı</span>
+          <select id="secim-giris-cihazi"></select>
+        </label>
+
+        <label class="alan">
+          <span>🎧 Kulaklık / Hoparlör Çıkış Cihazı</span>
+          <select id="secim-cikis-cihazi"></select>
+        </label>
+
+        <div class="alan">
+          <span>🗣️ Konuşma İletim Modu</span>
+          <div class="mod-secim-satiri">
+            <label class="radyo-karti">
+              <input type="radio" name="konusma-modu" value="vad" checked />
+              <span>Otomatik Ses Algılama (VAD)</span>
+            </label>
+            <label class="radyo-karti">
+              <input type="radio" name="konusma-modu" value="ptt" />
+              <span>Bas-Konuş (Oyun Modu)</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="alan-vad-esigi" class="alan">
+          <div class="kaydirici-ust">
+            <span>🎚️ Ses Algılama Hassasiyet Eşiği (Klavye Sesini Keser)</span>
+            <strong id="deger-vad-esigi">%12</strong>
+          </div>
+          <input id="kaydirici-vad-esigi" type="range" min="2" max="65" value="12" />
+        </div>
+
+        <div id="alan-ptt-tusu" class="alan gizli">
+          <span>⌨️ Bas-Konuş Tuşu</span>
+          <div class="girdi-satiri">
+            <input id="girdi-ptt-tusu" type="text" value="KeyV" readonly />
+            <button type="button" id="btn-ptt-ata" class="ikincil-btn">Tuş Ata</button>
+          </div>
+          <small class="ipucu">Masaüstü başlatıcısı açıkken tam ekran oyundayken de çalışır (Varsayılan masaüstü global Bas-Konuş: V, Mikrofon: F9, Kulaklık: F10).</small>
+        </div>
+
+        <div class="anahtar-listesi">
+          <label class="anahtar-satiri">
+            <span>Gürültü Azaltma (Noise Suppression)</span>
+            <input id="onay-gurultu" type="checkbox" checked />
+          </label>
+          <label class="anahtar-satiri">
+            <span>Yankı Engelleme (Echo Cancellation)</span>
+            <input id="onay-yanki" type="checkbox" checked />
+          </label>
+          <label class="anahtar-satiri">
+            <span>Otomatik Ses Kazancı (Auto Gain)</span>
+            <input id="onay-kazanc" type="checkbox" checked />
+          </label>
+        </div>
+      </div>
+
+      <div class="modal-alt">
+        <button id="btn-ayarlar-kaydet" class="birincil-btn">Ayarları Uygula</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESİM BÜYÜTME ÖNİZLEME MODALI -->
+  <div id="resim-modal" class="modal-arkaplan gizli">
+    <div class="resim-modal-icerik">
+      <img id="buyuk-resim" src="" alt="Önizleme" />
+      <button id="btn-resim-kapat" class="ikincil-btn">Kapat (ESC)</button>
+    </div>
+  </div>
+
+  <!-- BİLDİRİM TOAST KUTUSU -->
+  <div id="bildirim-alani" class="bildirim-alani"></div>
+
+  <script src="/kripto.js"></script>
+  <script src="/ses-motoru.js"></script>
+  <script src="/uygulama.js"></script>
+</body>
+</html>
